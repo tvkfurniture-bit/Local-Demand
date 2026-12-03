@@ -1,20 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   Mail,
-  MapPin,
-  ShieldCheck,
   Tag,
   User,
   Wrench
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { api } from '../../services/api';
 import { captureUrlAttribution } from '../../config/appConfig';
-import { BootstrapData, UserRole } from '../../types';
-import { AlertBanner, Button, Card } from '../../components/ui/CommonUI';
+import { BootstrapData } from '../../types';
+import { AlertBanner, Button, Card, Modal } from '../../components/ui/CommonUI';
 
 interface AuthPageProps {
   bootstrap: BootstrapData | null;
@@ -22,7 +23,7 @@ interface AuthPageProps {
   onToast: (type: 'success' | 'error' | 'info', message: string) => void;
 }
 
-// --- LOGIN PAGE ---
+// --- LOGIN PAGE WITH INTERACTIVE FORGOT PASSWORD MODAL ---
 export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
   const { login, isAuthenticated, user } = useAuth();
   const [email, setEmail] = useState('');
@@ -31,7 +32,14 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Auto-redirect if already authenticated
+  // Forgot password flow state
+  const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
+  const [forgotStep, setForgotStep] = useState<'email' | 'otp'>('email');
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotOtp, setForgotOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [isForgotSubmitting, setIsForgotSubmitting] = useState(false);
+
   useEffect(() => {
     if (isAuthenticated && user) {
       if (user.Role === 'Admin') onNavigate('/dashboard/admin');
@@ -61,6 +69,79 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
       onToast('error', msg);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleRequestOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) {
+      onToast('error', 'Please enter your registered email address.');
+      return;
+    }
+    setIsForgotSubmitting(true);
+    try {
+      // Direct call using the generic api client
+      const res = await fetch(
+        (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim(),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'requestPasswordReset',
+            payload: { email: forgotEmail.trim() }
+          })
+        }
+      );
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error?.message || 'Failed to send OTP.');
+      onToast('success', '6-digit verification code sent to your email.');
+      setForgotStep('otp');
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Request failed.');
+    } finally {
+      setIsForgotSubmitting(false);
+    }
+  };
+
+  const handleConfirmReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!forgotOtp.trim() || !newPassword.trim()) {
+      onToast('error', 'Please enter both the OTP and a new password.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      onToast('error', 'Password must be at least 8 characters.');
+      return;
+    }
+    setIsForgotSubmitting(true);
+    try {
+      const res = await fetch(
+        (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim(),
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'confirmPasswordReset',
+            payload: {
+              email: forgotEmail.trim(),
+              otp: forgotOtp.trim(),
+              newPassword: newPassword.trim()
+            }
+          })
+        }
+      );
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error?.message || 'Password reset failed.');
+      onToast('success', 'Password successfully updated! Please log in.');
+      setIsForgotModalOpen(false);
+      setForgotStep('email');
+      setForgotOtp('');
+      setNewPassword('');
+      setEmail(forgotEmail);
+    } catch (err) {
+      onToast('error', err instanceof Error ? err.message : 'Reset failed.');
+    } finally {
+      setIsForgotSubmitting(false);
     }
   };
 
@@ -111,8 +192,12 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
               </label>
               <button
                 type="button"
-                onClick={() => onNavigate('/support')}
-                className="text-xs text-blue-600 hover:underline cursor-pointer"
+                onClick={() => {
+                  setForgotEmail(email);
+                  setForgotStep('email');
+                  setIsForgotModalOpen(true);
+                }}
+                className="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -155,6 +240,95 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
           </button>
         </div>
       </Card>
+
+      {/* FORGOT PASSWORD MODAL */}
+      <Modal
+        isOpen={isForgotModalOpen}
+        onClose={() => setIsForgotModalOpen(false)}
+        title="Reset Account Password"
+        maxWidthClass="max-w-md"
+      >
+        {forgotStep === 'email' ? (
+          <form onSubmit={handleRequestOtp} className="space-y-4">
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Enter your registered email address. We will send a secure 6-digit verification code
+              via email to reset your password.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                Your Email Address
+              </label>
+              <input
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setIsForgotModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary" isLoading={isForgotSubmitting}>
+                Send Verification Code
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleConfirmReset} className="space-y-4">
+            <p className="text-xs text-slate-600 leading-relaxed">
+              A 6-digit code was sent to <strong>{forgotEmail}</strong>. Enter the code and your
+              new password below.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                6-Digit Verification Code *
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={6}
+                value={forgotOtp}
+                onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ''))}
+                placeholder="123456"
+                className="w-full px-3 py-2 text-center text-lg font-bold tracking-widest rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none font-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+                New Password * (min 8 characters)
+              </label>
+              <input
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:border-blue-600 focus:outline-none"
+              />
+            </div>
+            <div className="flex justify-between items-center pt-2">
+              <button
+                type="button"
+                onClick={() => setForgotStep('email')}
+                className="text-xs text-slate-500 hover:text-slate-800 underline cursor-pointer"
+              >
+                &larr; Resend code
+              </button>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setIsForgotModalOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" variant="primary" isLoading={isForgotSubmitting}>
+                  Update Password
+                </Button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 };
@@ -447,7 +621,6 @@ export const RegisterPage: React.FC<AuthPageProps> = ({ bootstrap, onNavigate, o
             </div>
           )}
 
-          {/* Referral & Attribution (read-only/optional) */}
           {referralCode && (
             <div className="flex items-center gap-2 p-2.5 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
               <Tag className="h-3.5 w-3.5 text-blue-600 shrink-0" />
