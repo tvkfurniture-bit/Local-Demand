@@ -90,7 +90,6 @@ export const HomePage: React.FC<HomePageProps> = ({
           'info',
           'No verified active provider matched yet—your search was recorded as a local Demand Signal.'
         );
-        // Refresh live top gaps list
         api
           .listDemandGaps({})
           .then((gaps) => setTopGaps(gaps.slice(0, 6)))
@@ -252,21 +251,18 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <circle cx="210" cy="160" r="36" fill="#2563EB" />
                   <path d="M210 144a10 10 0 0 0-10 10c0 7.5 10 18 10 18s10-10.5 10-18a10 10 0 0 0-10-10zm0 13.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" fill="#FFFFFF" />
 
-                  {/* Demand Signal Node Top Left */}
                   <rect x="24" y="34" width="148" height="58" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
                   <circle cx="44" cy="54" r="6" fill="#D97706" />
                   <rect x="58" y="48" width="96" height="10" rx="4" fill="#1E293B" />
                   <rect x="58" y="66" width="72" height="8" rx="4" fill="#94A3B8" />
                   <line x1="172" y1="68" x2="188" y2="128" stroke="#93C5FD" strokeWidth="2" strokeDasharray="4 4" />
 
-                  {/* Verified Provider Node Top Right */}
                   <rect x="248" y="34" width="148" height="58" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
                   <circle cx="268" cy="54" r="6" fill="#059669" />
                   <rect x="282" y="48" width="96" height="10" rx="4" fill="#1E293B" />
                   <rect x="282" y="66" width="84" height="8" rx="4" fill="#10B981" opacity="0.5" />
                   <line x1="248" y1="68" x2="232" y2="128" stroke="#6EE7B7" strokeWidth="2" />
 
-                  {/* Bottom Demand Score Card */}
                   <rect x="100" y="232" width="220" height="62" rx="12" fill="#FFFFFF" stroke="#CBD5E1" />
                   <rect x="118" y="248" width="110" height="10" rx="4" fill="#0F172A" />
                   <rect x="118" y="266" width="150" height="8" rx="4" fill="#64748B" />
