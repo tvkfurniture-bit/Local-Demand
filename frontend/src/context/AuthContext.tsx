@@ -109,7 +109,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     saveStoredSession(session);
     setUser(session.user);
     setToken(session.token);
-    // Fetch unread notification count & referral stats in background
     api
       .getMe()
       .then((me) => {
