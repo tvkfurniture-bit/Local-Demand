@@ -11,7 +11,6 @@
 
 @layer base {
   :root {
-    /* Google Material Elevation & Brand Accents */
     --google-blue: #1a73e8;
     --google-blue-hover: #1557b0;
     --google-blue-surface: #e8f0fe;
@@ -47,7 +46,6 @@
     min-height: 100vh;
   }
 
-  /* Google Typography Scale */
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
     color: var(--google-text-primary);
@@ -55,7 +53,6 @@
     font-weight: 700;
   }
 
-  /* Accessible Google Material Focus Rings */
   button:focus-visible,
   a:focus-visible,
   input:focus-visible,
@@ -66,7 +63,6 @@
     box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.15);
   }
 
-  /* Form Elements: Crisp Material Look */
   input[type="text"],
   input[type="email"],
   input[type="password"],
@@ -109,12 +105,10 @@
    UTILITY & COMPONENT CLASSES (GOOGLE AESTHETIC)
    ========================================================================== */
 
-/* Strict tabular numbers for metrics, currencies, and scores */
 .tabular-nums {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Google-style Elevated Surfaces */
 .google-card {
   background-color: #ffffff;
   border: 1px solid var(--google-outline-variant);
@@ -127,7 +121,6 @@
   box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.12), 0 1px 2px 0 rgba(60, 64, 67, 0.08);
 }
 
-/* Interactive Pill Chips (like Google Search filter chips) */
 .google-chip {
   display: inline-flex;
   align-items: center;
@@ -155,7 +148,6 @@
   font-weight: 600;
 }
 
-/* Touch-optimized button states for mobile */
 @media (hover: none) and (pointer: coarse) {
   button, 
   a, 
@@ -194,7 +186,6 @@
   background-color: #bdc1c6;
 }
 
-/* Prevent layout shifts during modal open */
 body:has(div[role="dialog"]) {
   overflow: hidden;
 }
