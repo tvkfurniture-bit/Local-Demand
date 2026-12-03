@@ -664,7 +664,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex justify-between">
                   <span>Gross Completed GMV:</span>
                   <strong className="text-emerald-700">
-                    {formatCurrency(overview.marketplace.completedGMV || overview.marketplace.completedGmv, currencySymbol)}
+                    {formatCurrency(overview.marketplace.completedGmv, currencySymbol)}
+
                   </strong>
                 </div>
                 <div className="flex justify-between">
