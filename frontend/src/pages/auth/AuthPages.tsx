@@ -80,21 +80,8 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
     }
     setIsForgotSubmitting(true);
     try {
-      // Direct call using the generic api client
-      const res = await fetch(
-        (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim(),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'requestPasswordReset',
-            payload: { email: forgotEmail.trim() }
-          })
-        }
-      );
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error?.message || 'Failed to send OTP.');
-      onToast('success', '6-digit verification code sent to your email.');
+      const res = await api.requestPasswordReset({ email: forgotEmail.trim() });
+      onToast('success', res.message || '6-digit verification code sent to your email.');
       setForgotStep('otp');
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Request failed.');
@@ -115,24 +102,12 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
     }
     setIsForgotSubmitting(true);
     try {
-      const res = await fetch(
-        (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim(),
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'confirmPasswordReset',
-            payload: {
-              email: forgotEmail.trim(),
-              otp: forgotOtp.trim(),
-              newPassword: newPassword.trim()
-            }
-          })
-        }
-      );
-      const json = await res.json();
-      if (!json.ok) throw new Error(json.error?.message || 'Password reset failed.');
-      onToast('success', 'Password successfully updated! Please log in.');
+      const res = await api.confirmPasswordReset({
+        email: forgotEmail.trim(),
+        otp: forgotOtp.trim(),
+        newPassword: newPassword.trim()
+      });
+      onToast('success', res.message || 'Password successfully updated! Please log in.');
       setIsForgotModalOpen(false);
       setForgotStep('email');
       setForgotOtp('');
@@ -144,7 +119,6 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
       setIsForgotSubmitting(false);
     }
   };
-
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
       <Card className="w-full max-w-md p-6 sm:p-8 space-y-6 shadow-md border-slate-200">
