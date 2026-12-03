@@ -165,6 +165,7 @@ export const api = {
   }) => callApi<AuthSession>('register', payload),
 
   login: (payload: { email: string; password: string }) => callApi<AuthSession>('login', payload),
+
   requestPasswordReset: (payload: { email: string }) =>
     callApi<{ ok: boolean; message: string }>('requestPasswordReset', payload),
 
