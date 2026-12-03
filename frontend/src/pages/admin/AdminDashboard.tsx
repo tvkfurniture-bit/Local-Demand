@@ -1,39 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle,
-  AlertTriangle,
-  Award,
-  Calendar,
   CheckCircle2,
-  Clock,
   Compass,
   CreditCard,
   DollarSign,
   FileCheck,
   FileText,
-  Filter,
-  Layers,
-  ListOrdered,
-  MapPin,
-  Megaphone,
-  Play,
   Plus,
   RefreshCw,
-  Search,
-  Settings,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
-  UserCheck,
-  Users,
-  Wrench,
-  XCircle
+  TrendingUp
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 import {
   formatCurrency,
-  formatDateOnly,
   formatDateTime
 } from '../../config/appConfig';
 import {
@@ -43,30 +25,24 @@ import {
   AdminUserRecord,
   AuditLogEntry,
   AutomationStatus,
-  BillingCycle,
   BootstrapData,
   CommissionLedger,
   ExpenseRecord,
   KycStatus,
-  ServiceRequest,
-  SubscriptionPlan,
   SupportTicket,
   TicketStatus,
   UserRole,
   UserStatus
 } from '../../types';
 import {
-  AlertBanner,
   Badge,
   Button,
   Card,
-  DataTable,
   EmptyState,
   LoadingSkeleton,
   Modal,
   StatCard,
-  StatusBadge,
-  TableColumn
+  StatusBadge
 } from '../../components/ui/CommonUI';
 
 interface AdminDashboardProps {
@@ -77,7 +53,6 @@ interface AdminDashboardProps {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   bootstrap,
-  onNavigate,
   onToast
 }) => {
   const { user } = useAuth();
@@ -85,7 +60,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     | 'overview'
     | 'kyc'
     | 'finance'
-    | 'gaps'
     | 'users'
     | 'catalogue'
     | 'support'
@@ -97,7 +71,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Overview data
   const [overview, setOverview] = useState<AdminOverview | null>(null);
-  const [loadingOverview, setLoadingOverview] = useState(true);
 
   // KYC Providers queue
   const [providers, setProviders] = useState<AdminProviderRecord[]>([]);
@@ -111,10 +84,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loadingAiBrief, setLoadingAiBrief] = useState(false);
 
   // Finance & Ledger
-  const [jobs, setJobs] = useState<ServiceRequest[]>([]);
   const [ledger, setLedger] = useState<CommissionLedger[]>([]);
   const [expenses, setExpenses] = useState<ExpenseRecord[]>([]);
-  const [loadingFinance, setLoadingFinance] = useState(false);
 
   // Users
   const [usersList, setUsersList] = useState<AdminUserRecord[]>([]);
@@ -122,7 +93,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Catalogue
   const [catalogue, setCatalogue] = useState<AdminCatalogueData | null>(null);
-  const [loadingCatalogue, setLoadingCatalogue] = useState(false);
 
   // Support
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
@@ -143,13 +113,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // AI Growth Brief
   const [growthBrief, setGrowthBrief] = useState<{ usedAi: boolean; headline: string; recommendations: string[] } | null>(null);
-  const [loadingGrowthBrief, setLoadingGrowthBrief] = useState(false);
 
   // Campaigns
   const [campTargetRole, setCampTargetRole] = useState<'All' | UserRole>('All');
   const [campSubject, setCampSubject] = useState('');
   const [campMessage, setCampMessage] = useState('');
-  const [campDryRunResult, setCampDryRunResult] = useState<{ matchedAudience: number; sendableNow?: number } | null>(null);
   const [sendingCamp, setSendingCamp] = useState(false);
 
   // Settings
@@ -167,14 +135,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const currencySymbol = bootstrap?.settings.CURRENCY_SYMBOL || '$';
 
   const loadOverview = useCallback(async () => {
-    setLoadingOverview(true);
     try {
       const res = await api.adminGetOverview();
       setOverview(res);
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Failed to load executive overview.');
-    } finally {
-      setLoadingOverview(false);
     }
   }, [onToast]);
 
@@ -191,16 +156,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [onToast]);
 
   const loadFinanceData = useCallback(async () => {
-    setLoadingFinance(true);
     try {
       const [jl, exp] = await Promise.all([api.adminListJobsAndLedger(), api.adminListExpenses()]);
-      setJobs(jl.jobs);
       setLedger(jl.commissionLedger);
       setExpenses(exp);
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Failed to load finance data.');
-    } finally {
-      setLoadingFinance(false);
     }
   }, [onToast]);
 
@@ -217,15 +178,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }, [onToast]);
 
   const loadCatalogue = useCallback(async () => {
-    setLoadingCatalogue(true);
     try {
       const cat = await api.adminGetCatalogue();
       setCatalogue(cat);
       setSettingsMap(cat.settings);
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Failed to load catalogue.');
-    } finally {
-      setLoadingCatalogue(false);
     }
   }, [onToast]);
 
@@ -376,15 +334,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   const handleGenerateGrowthBrief = async () => {
-    setLoadingGrowthBrief(true);
     try {
       const res = await api.adminGetGrowthBrief();
       setGrowthBrief(res);
       onToast('success', 'Marketplace growth brief generated.');
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Failed to generate growth brief.');
-    } finally {
-      setLoadingGrowthBrief(false);
     }
   };
 
@@ -480,10 +435,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         dryRun
       });
       if (dryRun) {
-        setCampDryRunResult({
-          matchedAudience: res.matchedAudience,
-          sendableNow: res.sendableNow
-        });
         onToast(
           'info',
           `Campaign Preview: ${res.matchedAudience} users match. ${res.sendableNow} can be sent today within Gmail safety reserves.`
@@ -495,7 +446,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         );
         setCampSubject('');
         setCampMessage('');
-        setCampDryRunResult(null);
       }
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : 'Campaign dispatch failed.');
@@ -626,8 +576,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </nav>
       </div>
 
-      {/* TAB CONTENT */}
-
       {/* 1. OVERVIEW & 60-90 DAY EXPERIMENTS */}
       {activeTab === 'overview' && overview && (
         <div className="space-y-6">
@@ -665,7 +613,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <span>Gross Completed GMV:</span>
                   <strong className="text-emerald-700">
                     {formatCurrency(overview.marketplace.completedGmv, currencySymbol)}
-
                   </strong>
                 </div>
                 <div className="flex justify-between">
