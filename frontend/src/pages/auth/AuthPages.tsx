@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Lock,
   Mail,
   Tag,
@@ -119,6 +117,7 @@ export const LoginPage: React.FC<AuthPageProps> = ({ onNavigate, onToast }) => {
       setIsForgotSubmitting(false);
     }
   };
+
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
       <Card className="w-full max-w-md p-6 sm:p-8 space-y-6 shadow-md border-slate-200">
