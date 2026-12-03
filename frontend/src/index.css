@@ -1,62 +1,200 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-heading: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+/* ==========================================================================
+   GOOGLE-INSPIRED DESIGN SYSTEM TOKENS & BASE RESETS
+   ========================================================================== */
+
 @layer base {
+  :root {
+    /* Google Material Elevation & Brand Accents */
+    --google-blue: #1a73e8;
+    --google-blue-hover: #1557b0;
+    --google-blue-surface: #e8f0fe;
+    --google-surface: #ffffff;
+    --google-canvas: #f8f9fa;
+    --google-outline: #dadce0;
+    --google-outline-variant: #e8eaed;
+    --google-text-primary: #202124;
+    --google-text-secondary: #5f6368;
+    --google-emerald: #137333;
+    --google-emerald-surface: #e6f4ea;
+    --google-amber: #b06000;
+    --google-amber-surface: #fef7e0;
+    --google-rose: #c5221f;
+    --google-rose-surface: #fce8e6;
+  }
+
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--google-canvas);
+    color: var(--google-text-primary);
+    line-height: 1.5;
     overflow-x: hidden;
+    min-height: 100vh;
   }
 
-  h1,
-  h2,
-  h3,
-  h4 {
+  /* Google Typography Scale */
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    color: var(--google-text-primary);
+    letter-spacing: -0.015em;
+    font-weight: 700;
   }
 
-  button,
-  a,
-  input,
+  /* Accessible Google Material Focus Rings */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--google-blue);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.15);
+  }
+
+  /* Form Elements: Crisp Material Look */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  input[type="datetime-local"],
   select,
   textarea {
-    &:focus-visible {
-      outline: 2px solid #2563eb;
-      outline-offset: 2px;
-    }
+    border: 1px solid var(--google-outline);
+    background-color: #ffffff;
+    color: var(--google-text-primary);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input[type="text"]:hover,
+  input[type="email"]:hover,
+  input[type="password"]:hover,
+  input[type="tel"]:hover,
+  input[type="number"]:hover,
+  input[type="date"]:hover,
+  select:hover,
+  textarea:hover {
+    border-color: #b1b5ba;
+  }
+
+  input[type="text"]:focus,
+  input[type="email"]:focus,
+  input[type="password"]:focus,
+  input[type="tel"]:focus,
+  input[type="number"]:focus,
+  input[type="date"]:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--google-blue) !important;
   }
 }
 
+/* ==========================================================================
+   UTILITY & COMPONENT CLASSES (GOOGLE AESTHETIC)
+   ========================================================================== */
+
+/* Strict tabular numbers for metrics, currencies, and scores */
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* Subtle scrollbar for wide admin/data tables on small screens */
+/* Google-style Elevated Surfaces */
+.google-card {
+  background-color: #ffffff;
+  border: 1px solid var(--google-outline-variant);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.08), 0 1px 3px 1px rgba(60, 64, 67, 0.04);
+  transition: box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.google-card:hover {
+  box-shadow: 0 2px 6px 2px rgba(60, 64, 67, 0.12), 0 1px 2px 0 rgba(60, 64, 67, 0.08);
+}
+
+/* Interactive Pill Chips (like Google Search filter chips) */
+.google-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid var(--google-outline);
+  background-color: #ffffff;
+  color: var(--google-text-primary);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.google-chip:hover {
+  background-color: #f1f3f4;
+  border-color: #dadce0;
+}
+
+.google-chip-active {
+  background-color: var(--google-blue-surface);
+  border-color: #c2e7ff;
+  color: var(--google-blue-hover);
+  font-weight: 600;
+}
+
+/* Touch-optimized button states for mobile */
+@media (hover: none) and (pointer: coarse) {
+  button, 
+  a, 
+  input[type="checkbox"], 
+  input[type="radio"] {
+    min-height: 42px;
+  }
+}
+
+/* ==========================================================================
+   SMOOTH, CLEAN SCROLLBARS FOR DENSE DATA TABLES
+   ========================================================================== */
+
+.table-scroll-container {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 #f8fafc;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table-scroll-container::-webkit-scrollbar {
   height: 6px;
+  width: 6px;
 }
 
 .table-scroll-container::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 9999px;
+  background: #f8fafc;
+  border-radius: 8px;
 }
 
 .table-scroll-container::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+  background-color: #dadce0;
+  border-radius: 8px;
 }
 
 .table-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background-color: #bdc1c6;
+}
+
+/* Prevent layout shifts during modal open */
+body:has(div[role="dialog"]) {
+  overflow: hidden;
 }
